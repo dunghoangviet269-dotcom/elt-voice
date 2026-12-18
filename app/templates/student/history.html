@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Lịch sử Luyện tập - ELT Voice{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="/student/dashboard">ELT Voice</a>
+        <a href="/student/dashboard" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Lịch Sử Luyện Tập</h2>
+    </div>
+
+    <div class="modern-card bg-white overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Bài Tập</th>
+                        <th>Điểm Số</th>
+                        <th>Thời Gian</th>
+                        <th>Bản Ghi Âm</th>
+                        <th>Chi Tiết</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub, exercise in submissions %}
+                    <tr>
+                        <td>
+                            <strong>{{ exercise.title }}</strong><br>
+                            <small class="text-muted">Khối {{ exercise.grade_level }}</small>
+                        </td>
+                        <td>
+                            {% if sub.teacher_score is not none %}
+                                <!-- Nếu giáo viên đã chấm lại, hiển thị điểm GV -->
+                                <span class="badge bg-primary fs-6" title="Điểm do giáo viên chấm">
+                                    <i class="fas fa-user-tie"></i> {{ sub.teacher_score }}/10
+                                </span>
+                                <br><small class="text-decoration-line-through text-muted" title="Điểm gốc của AI">{{ sub.overall_score }}/10 (AI)</small>
+                            {% else %}
+                                <!-- Nếu chưa chấm lại, hiển thị điểm AI -->
+                                <span class="badge {% if sub.overall_score >= 8 %}bg-success{% elif sub.overall_score >= 5 %}bg-warning{% else %}bg-danger{% endif %} fs-6">
+                                    {{ sub.overall_score }}/10
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>{{ sub.submitted_at.strftime('%H:%M - %d/%m/%Y') }}</td>
+                        <td>
+                            {% if sub.audio_path %}
+                            <!-- Trình phát nhạc mini để nghe lại -->
+                            <audio controls style="height: 35px; max-width: 200px;">
+                                <source src="{{ url_for('static', filename=sub.audio_path) }}" type="audio/webm">
+                            </audio>
+                            {% else %}
+                            <span class="text-muted small">Không có</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#detail-{{ sub.id }}">
+                                <i class="fas fa-search"></i> Xem lỗi
+                            </button>
+                        </td>
+                    </tr>
+                    <!-- Hàng ẩn chứa chi tiết lỗi (Transcript) -->
+                    <tr class="collapse" id="detail-{{ sub.id }}">
+                        <td colspan="5" class="bg-light p-4">
+                            <h6 class="fw-bold mb-2">Văn bản AI nhận diện được:</h6>
+                            <div class="p-3 bg-white border rounded mb-3">
+                                "{{ sub.transcript }}"
+                            </div>
+
+                            {% if sub.teacher_feedback %}
+                            <h6 class="fw-bold mb-2 text-primary mt-3"><i class="fas fa-comment-dots"></i> Nhận xét từ Giáo viên:</h6>
+                            <div class="p-3 bg-white border border-primary rounded mb-3 text-primary">
+                                "{{ sub.teacher_feedback }}"
+                            </div>
+                            {% endif %}
+
+                            <h6 class="fw-bold mb-2">Nhận xét từ AI:</h6>
+                            <p class="text-muted small mb-0">{{ sub.detailed_feedback or 'Không có nhận xét chi tiết.' }}</p>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <i class="fas fa-history fa-3x mb-3 text-muted"></i>
+                            <h5>Chưa có lịch sử luyện tập</h5>
+                            <p>Hãy làm bài tập đầu tiên để bắt đầu theo dõi tiến độ!</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

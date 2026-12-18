@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bg-gradient-purple min-vh-100 d-flex align-items-center py-5">
+    <div class="container text-white">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold mb-3"><i class="fas fa-microphone-alt"></i> ELT Voice</h1>
+            <p class="lead">Hệ Thống Luyện Nói Tiếng Anh Thông Minh với AI</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="p-5 rounded-4" style="background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
+                    <h2 class="text-center mb-4">Chào mừng đến với ELT Voice</h2>
+                    <p class="text-center mb-5">Nền tảng học tập tiếng Anh tích hợp AI phân tích phát âm thông minh, giúp bạn cải thiện kỹ năng nói tiếng Anh một cách hiệu quả.</p>
+                    
+                    <div class="row text-center mb-5">
+                        <div class="col-md-4">
+                            <i class="fas fa-robot fa-3x mb-3 text-warning"></i>
+                            <h5>AI Phân Tích Thông Minh</h5>
+                            <p class="small text-white-50">Hệ thống AI đánh giá chi tiết phát âm, độ trôi chảy và ngữ điệu</p>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="fas fa-chart-line fa-3x mb-3 text-info"></i>
+                            <h5>Theo Dõi Tiến Độ</h5>
+                            <p class="small text-white-50">Theo dõi sự tiến bộ qua từng bài tập với biểu đồ trực quan</p>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="fas fa-graduation-cap fa-3x mb-3 text-success"></i>
+                            <h5>Học Mọi Lúc Mọi Nơi</h5>
+                            <p class="small text-white-50">Luyện tập mọi lúc, mọi nơi với giao diện thân thiện</p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-center mb-4">Chọn Loại Tài Khoản Để Đăng Nhập</h3>
+                    <div class="row justify-content-center gap-4">
+                        <div class="col-md-5">
+                            <div class="card modern-card h-100 text-center p-4 border-0">
+                                <i class="fas fa-user-graduate fa-4x text-success mb-3"></i>
+                                <h4 class="fw-bold mb-3">Học Sinh</h4>
+                                <p class="text-muted mb-4">Đăng nhập để luyện tập nói tiếng Anh, nhận phản hồi AI và theo dõi tiến độ học tập.</p>
+                                <a href="/student/login" class="btn btn-success btn-lg w-100 rounded-pill">Đăng Nhập Học Sinh</a>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="card modern-card h-100 text-center p-4 border-0">
+                                <i class="fas fa-chalkboard-teacher fa-4x text-primary mb-3"></i>
+                                <h4 class="fw-bold mb-3">Giáo Viên</h4>
+                                <p class="text-muted mb-4">Quản lý lớp học, tạo bài tập và theo dõi tiến độ học tập của học sinh.</p>
+                                <a href="/teacher/login" class="btn btn-primary btn-lg w-100 rounded-pill">Đăng Nhập Giáo Viên</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

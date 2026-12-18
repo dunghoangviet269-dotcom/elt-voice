@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Danh sách Bài tập - ELT Voice{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="/student/dashboard">ELT Voice</a>
+        <a href="/student/dashboard" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Thư Viện Bài Tập</h2>
+    </div>
+
+    <div class="row g-4">
+        {% for ex in exercises %}
+        <div class="col-md-6 col-lg-4">
+            <div class="modern-card bg-white h-100 d-flex flex-column">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-light" style="border-radius: 16px 16px 0 0;">
+                    <span class="badge bg-primary">{{ ex.topic or 'General' }}</span>
+                    <span class="badge {% if ex.difficulty == 'beginner' %}bg-success{% elif ex.difficulty == 'intermediate' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                        {{ ex.difficulty | capitalize }}
+                    </span>
+                </div>
+                <div class="p-4 flex-grow-1">
+                    <h5 class="fw-bold text-dark mb-2">{{ ex.title }}</h5>
+                    <p class="text-muted small mb-3"><i class="fas fa-layer-group"></i> Khối {{ ex.grade_level }}</p>
+                    <div class="p-2 bg-light rounded small text-truncate">
+                        {{ ex.content }}
+                    </div>
+                </div>
+                <div class="p-3 border-top text-center bg-white" style="border-radius: 0 0 16px 16px;">
+                    <a href="/student/exercise/{{ ex.id }}" class="btn btn-primary w-100 rounded-pill fw-bold">
+                        <i class="fas fa-play"></i> Luyện Tập Ngay
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-info text-center py-5">
+                <i class="fas fa-book-open fa-3x mb-3 text-muted"></i>
+                <h4>Chưa có bài tập nào</h4>
+                <p>Vui lòng quay lại sau khi giáo viên giao bài.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

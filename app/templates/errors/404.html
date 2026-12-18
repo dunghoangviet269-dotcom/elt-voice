@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}404 - Không tìm thấy trang{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-purple min-vh-100 d-flex align-items-center">
+    <div class="container text-center text-white">
+        <h1 class="display-1 fw-bold" style="font-size: 8rem;">404</h1>
+        <h2 class="mb-4">Ôi! Trang này không tồn tại.</h2>
+        <p class="lead mb-5">Có vẻ như đường dẫn bạn nhập không đúng, hoặc trang đã bị gỡ bỏ.</p>
+        <a href="/" class="btn btn-light btn-lg rounded-pill px-5 fw-bold text-primary">
+            <i class="fas fa-home"></i> Về Trang Chủ
+        </a>
+    </div>
+</div>
+{% endblock %}

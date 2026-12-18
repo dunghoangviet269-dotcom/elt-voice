@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Giáo Viên - ELT Voice{% endblock %}
+
+{% block content %}
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="#"><i class="fas fa-microphone-alt"></i> ELT Voice</a>
+        <div class="d-flex text-white align-items-center">
+            <span class="me-4"><i class="fas fa-user-tie"></i> Xin chào, {{ session['teacher_name'] }}</span>
+            <a href="/teacher/change_password" class="btn btn-outline-warning btn-sm me-2" title="Đổi mật khẩu"><i class="fas fa-key"></i></a>
+            <a href="/logout" class="btn btn-outline-light btn-sm">Đăng xuất</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Dashboard Giáo Viên</h2>
+    </div>
+
+    <!-- Stats Row (Thẻ màu) -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="p-4 rounded-4 text-white h-100" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="fw-bold mb-0">{{ total_students }}</h3>
+                        <h6 class="text-white-50">Học Sinh</h6>
+                    </div>
+                    <i class="fas fa-users fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4 rounded-4 text-white h-100" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="fw-bold mb-0">{{ total_exercises }}</h3>
+                        <h6 class="text-white-50">Bài Tập</h6>
+                    </div>
+                    <i class="fas fa-book fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4 rounded-4 text-white h-100" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="fw-bold mb-0">{{ total_submissions }}</h3>
+                        <h6 class="text-white-50">Bài Nộp</h6>
+                    </div>
+                    <i class="fas fa-file-audio fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4 rounded-4 text-white h-100" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="fw-bold mb-0">{{ avg_score }}/10</h3>
+                        <h6 class="text-white-50">Điểm TB</h6>
+                    </div>
+                    <i class="fas fa-chart-line fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Các nút chức năng (3 cột) -->
+    <div class="row g-4 mb-4">
+        <!-- Quản lý bài tập -->
+        <div class="col-md-4">
+            <div class="modern-card bg-white h-100">
+                <div class="p-3 text-white fw-bold" style="background-color: #f59e0b; border-radius: 16px 16px 0 0;">
+                    <h5 class="mb-0"><i class="fas fa-book"></i> Bài Tập</h5>
+                </div>
+                <div class="p-4 text-center">
+                    <p class="text-muted small">Quản lý nội dung và giao bài tập cho học sinh.</p>
+                    <div class="row mb-3">
+                        <div class="col-12"><h3 class="fw-bold text-warning">{{ total_exercises }}</h3><small class="text-muted">Tổng số bài tập</small></div>
+                    </div>
+                    <a href="/teacher/exercises" class="btn btn-warning w-100 rounded-pill text-white fw-bold"><i class="fas fa-list"></i> Quản Lý Bài Tập</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nút xem Học Sinh -->
+        <div class="col-md-4">
+            <div class="modern-card bg-white h-100">
+                <div class="p-3 text-white fw-bold" style="background-color: #8b5cf6; border-radius: 16px 16px 0 0;">
+                    <h5 class="mb-0"><i class="fas fa-users"></i> Học Sinh</h5>
+                </div>
+                <div class="p-4 text-center">
+                    <p class="text-muted small">Xem danh sách và kết quả học tập.</p>
+                    <div class="row mb-3">
+                        <div class="col-12"><h3 class="fw-bold text-purple" style="color: #8b5cf6;">{{ total_students }}</h3><small class="text-muted">Học sinh</small></div>
+                    </div>
+                    <a href="/teacher/students" class="btn btn-primary w-100 rounded-pill" style="background-color: #8b5cf6; border-color: #8b5cf6;"><i class="fas fa-list"></i> Xem Học Sinh</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quản lý lớp học -->
+        <div class="col-md-4">
+            <div class="modern-card bg-white h-100">
+                <div class="p-3 text-white fw-bold" style="background-color: #3b82f6; border-radius: 16px 16px 0 0;">
+                    <h5 class="mb-0"><i class="fas fa-chalkboard-teacher"></i> Lớp Học</h5>
+                </div>
+                <div class="p-4 text-center">
+                    <p class="text-muted small">Quản lý lớp học và danh sách học sinh.</p>
+                    <div class="row mb-3">
+                        <div class="col-6"><h3 class="fw-bold text-primary">{{ total_students }}</h3><small class="text-muted">Học sinh</small></div>
+                        <div class="col-6"><h3 class="fw-bold">0</h3><small class="text-muted">Lớp học</small></div>
+                    </div>
+                    <a href="/teacher/classes" class="btn btn-primary w-100 rounded-pill"><i class="fas fa-cogs"></i> Quản Lý Lớp</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thư viện tài liệu -->
+        <div class="col-md-4">
+            <div class="modern-card bg-white h-100">
+                <div class="p-3 text-white fw-bold" style="background-color: #10b981; border-radius: 16px 16px 0 0;">
+                    <h5 class="mb-0"><i class="fas fa-book-open"></i> Tài Liệu</h5>
+                </div>
+                <div class="p-4 text-center">
+                    <p class="text-muted small">Lưu trữ và chia sẻ tài liệu giảng dạy.</p>
+                    <div class="row mb-3">
+                        <div class="col-12"><h3 class="fw-bold text-success">0</h3><small class="text-muted">Tài liệu đã up</small></div>
+                    </div>
+                    <a href="/teacher/materials" class="btn btn-success w-100 rounded-pill"><i class="fas fa-folder-open"></i> Thư Viện</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nút xem báo cáo phân tích -->
+    <div class="mb-4 text-center">
+        <a href="/teacher/analytics" class="btn btn-outline-primary btn-lg rounded-pill px-5 shadow-sm fw-bold">
+            <i class="fas fa-chart-pie me-2"></i> Xem Báo Cáo & Xuất Excel
+        </a>
+    </div>
+
+    <!-- Bảng danh sách bài nộp và Biểu đồ -->
+    <div class="row g-4">
+        <!-- Cột Biểu đồ (Bên trái) -->
+        <div class="col-md-4">
+            <div class="modern-card bg-white p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="fas fa-chart-pie text-warning"></i> Phân bố điểm</h5>
+                <canvas id="scoreDistributionChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Cột Bảng bài nộp (Bên phải) -->
+        <div class="col-md-8">
+            <div class="modern-card bg-white overflow-hidden h-100">
+                <div class="p-3 bg-light border-bottom">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-list"></i> Bài Nộp Gần Đây</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Học Sinh</th>
+                                <th>Bài Tập</th>
+                                <th>Điểm</th>
+                                <th>Thời Gian</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sub, student, exercise in recent_submissions %}
+                            <tr>
+                                <td>
+                                    <strong>{{ student.full_name }}</strong><br>
+                                    <small class="text-muted">Lớp: {{ student.class_name }}</small>
+                                </td>
+                                <td>{{ exercise.title }}</td>
+                                <td>
+                                    <span class="badge {% if sub.overall_score >= 8 %}bg-success{% elif sub.overall_score >= 5 %}bg-warning{% else %}bg-danger{% endif %} fs-6">
+                                        {{ sub.overall_score }}/10
+                                    </span>
+                                </td>
+                                <td>{{ sub.submitted_at.strftime('%H:%M - %d/%m/%Y') }}</td>
+                                <td>
+                                    <a href="/teacher/submission/{{ sub.id }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i> Chi tiết
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Chưa có bài nộp nào trên hệ thống.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('scoreDistributionChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Giỏi (>=8)', 'Khá (6.5-7.9)', 'TB (5-6.4)', 'Yếu (<5)'],
+            datasets: [{
+                data: [{{ gioi }}, {{ kha }}, {{ tb }}, {{ yeu }}],
+                backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+</script>
+{% endblock %}

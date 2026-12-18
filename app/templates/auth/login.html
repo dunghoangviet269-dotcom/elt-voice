@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập {{ role }}{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-purple min-vh-100 d-flex align-items-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card modern-card border-0 shadow-lg">
+                    <div class="card-header bg-{{ color }} text-white text-center py-4" style="border-radius: 16px 16px 0 0;">
+                        <h3 class="mb-0"><i class="fas fa-sign-in-alt"></i> Đăng Nhập {{ role }}</h3>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Hiển thị thông báo lỗi nếu có -->
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+
+                        <form method="POST">
+                            {% if role == 'Giáo Viên' %}
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" name="email" class="form-control" required placeholder="teacher@test.com">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Mật khẩu</label>
+                                    <input type="password" name="password" class="form-control" required placeholder="123456">
+                                </div>
+                            {% else %}
+                                <div class="mb-3">
+                                    <label class="form-label">Họ và Tên</label>
+                                    <input type="text" name="full_name" class="form-control" required placeholder="Nguyễn Văn A">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Lớp</label>
+                                    <input type="text" name="class_name" class="form-control" required placeholder="8A">
+                                </div>
+                                <!-- THÊM Ô MẬT KHẨU NÀY -->
+                                <div class="mb-3">
+                                    <label class="form-label">Mật khẩu</label>
+                                    <input type="password" name="password" class="form-control" required placeholder="Mật khẩu (mặc định: 123456)">
+                                </div>
+                            {% endif %}
+                            
+                            <button type="submit" class="btn btn-{{ color }} w-100 py-2 rounded-pill fw-bold">Đăng Nhập</button>
+                        </form>
+                        
+                        <!-- Chỉ hiển thị nút đăng ký và quên mật khẩu khi đang ở trang Giáo viên -->
+                        {% if role == 'Giáo Viên' %}
+                        <div class="text-center mt-3">
+                            <span class="text-muted">Chưa có tài khoản?</span> 
+                            <a href="/teacher/register" class="text-decoration-none fw-bold">Đăng ký ngay</a>
+                            <br>
+                            <!-- NÚT QUÊN MẬT KHẨU ĐÃ ĐƯỢC THÊM -->
+                            <a href="/teacher/forgot_password" class="text-decoration-none text-muted small mt-2 d-inline-block">
+                                <i class="fas fa-key"></i> Quên mật khẩu?
+                            </a>
+                        </div>
+                        {% endif %}
+
+                        <div class="text-center mt-3 border-top pt-3">
+                            <a href="/" class="text-decoration-none text-muted"><i class="fas fa-arrow-left"></i> Về trang chủ</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

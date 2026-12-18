@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Quản Lý Học Sinh - ELT Voice{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="/teacher/dashboard">ELT Voice</a>
+        <a href="/teacher/dashboard" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h2 class="fw-bold mb-0"><i class="fas fa-users text-primary"></i> Danh Sách Học Sinh</h2>
+        
+        <!-- THANH LỌC THEO LỚP -->
+        <form method="GET" action="/teacher/students" class="d-flex align-items-center bg-white p-2 rounded-pill shadow-sm border">
+            <label class="ms-2 me-2 fw-bold text-primary"><i class="fas fa-filter"></i> Lọc theo Lớp:</label>
+            <select name="class_name" class="form-select form-select-sm border-0 fw-bold" style="width: 140px;" onchange="this.form.submit()">
+                <option value="">Tất cả</option>
+                {% for cls in all_classes %}
+                <option value="{{ cls }}" {% if selected_class == cls %}selected{% endif %}>{{ cls }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div class="modern-card bg-white overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Họ và Tên</th>
+                        <th>Lớp</th>
+                        <th>Ngày Tham Gia</th>
+                        <th>Số Bài Đã Nộp</th>
+                        <th>Điểm Trung Bình</th>
+                        <th>Xếp Loại</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student, total_subs, avg_score in students %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-user-graduate text-secondary"></i>
+                                </div>
+                                <strong>{{ student.full_name }}</strong>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-secondary">{{ student.class_name }}</span></td>
+                        <!-- SỬA CỘT NGÀY THAM GIA -->
+                        <td>{{ student.created_at.strftime('%d/%m/%Y') if student.created_at else 'N/A' }}</td>
+                        <td><span class="badge bg-info text-dark">{{ total_subs }}</span></td>
+                        <td>
+                            {% if avg_score %}
+                                <strong class="text-{% if avg_score >= 8 %}success{% elif avg_score >= 5 %}warning{% else %}danger{% endif %}">
+                                    {{ "%.1f"|format(avg_score) }}/10
+                                </strong>
+                            {% else %}
+                                <span class="text-muted">Chưa có</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if avg_score %}
+                                {% if avg_score >= 8 %}
+                                    <span class="badge bg-success">Giỏi</span>
+                                {% elif avg_score >= 6.5 %}
+                                    <span class="badge bg-primary">Khá</span>
+                                {% elif avg_score >= 5 %}
+                                    <span class="badge bg-warning text-dark">Trung Bình</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Cần Cố Gắng</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-light text-muted border">Chưa xếp loại</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Chưa có học sinh nào.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

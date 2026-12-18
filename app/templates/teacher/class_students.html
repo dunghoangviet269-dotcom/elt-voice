@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Học Sinh Lớp {{ class_obj.class_name }} - ELT Voice{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="/teacher/dashboard">ELT Voice</a>
+        <a href="/teacher/classes" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">
+            <i class="fas fa-users text-primary"></i> 
+            Học Sinh Lớp {{ class_obj.class_name }}
+        </h2>
+        <span class="badge bg-info text-dark fs-6">{{ students_data|length }} học sinh</span>
+    </div>
+
+    <div class="modern-card bg-white overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Họ và Tên</th>
+                        <th>Ngày Tham Gia</th>
+                        <th>Số Bài Đã Nộp</th>
+                        <th>Điểm Trung Bình</th>
+                        <th>Xếp Loại</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in students_data %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-user-graduate text-secondary"></i>
+                                </div>
+                                <strong>{{ item.student.full_name }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ item.student.created_at.strftime('%d/%m/%Y') if item.student.created_at else 'N/A' }}</td>
+                        <td><span class="badge bg-info text-dark">{{ item.total_subs }}</span></td>
+                        <td>
+                            {% if item.avg_score > 0 %}
+                                <strong class="text-{% if item.avg_score >= 8 %}success{% elif item.avg_score >= 5 %}warning{% else %}danger{% endif %}">
+                                    {{ item.avg_score }}/10
+                                </strong>
+                            {% else %}
+                                <span class="text-muted">Chưa có</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.avg_score > 0 %}
+                                {% if item.avg_score >= 8 %}
+                                    <span class="badge bg-success">Giỏi</span>
+                                {% elif item.avg_score >= 6.5 %}
+                                    <span class="badge bg-primary">Khá</span>
+                                {% elif item.avg_score >= 5 %}
+                                    <span class="badge bg-warning text-dark">Trung Bình</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Cần Cố Gắng</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-light text-muted border">Chưa xếp loại</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            <i class="fas fa-user-graduate fa-2x mb-2 opacity-50 d-block"></i>
+                            Chưa có học sinh nào trong lớp này.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

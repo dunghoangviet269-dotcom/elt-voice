@@ -1,0 +1,32 @@
+<div class="col-md-6">
+    <div class="modern-card bg-white h-100 d-flex flex-column">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-light" style="border-radius: 16px 16px 0 0;">
+            <h5 class="mb-0 fw-bold text-primary">{{ ex.title }}</h5>
+            <span class="badge {% if ex.difficulty == 'beginner' %}bg-success{% elif ex.difficulty == 'intermediate' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                {{ ex.difficulty | capitalize }}
+            </span>
+        </div>
+        <div class="p-4 flex-grow-1">
+            <p class="text-muted small mb-2">
+                <i class="fas fa-layer-group"></i> Khối {{ ex.grade_level }}
+                {% if ex.class_id %}
+                    <span class="badge bg-primary ms-2"><i class="fas fa-chalkboard-teacher"></i> Lớp riêng</span>
+                {% else %}
+                    <span class="badge bg-secondary ms-2"><i class="fas fa-users"></i> Tất cả</span>
+                {% endif %}
+            </p>
+            
+            <div class="p-3 bg-light rounded small mb-2">
+                {{ ex.content }}
+            </div>
+        </div>
+        <div class="p-3 border-top text-end bg-white" style="border-radius: 0 0 16px 16px;">
+            <a href="/teacher/exercise/edit/{{ ex.id }}" class="btn btn-sm btn-outline-primary me-2">
+                <i class="fas fa-edit"></i> Sửa
+            </a>
+            <form action="/teacher/exercise/delete/{{ ex.id }}" method="POST" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bài tập {{ ex.title }}?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i> Xóa</button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Hồ Sơ Cá Nhân - ELT Voice{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="/student/dashboard">ELT Voice</a>
+        <a href="/student/dashboard" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <!-- Cột thông tin cơ bản -->
+        <div class="col-md-4">
+            <div class="modern-card bg-white p-4 text-center h-100">
+                <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 100px; height: 100px;">
+                    <i class="fas fa-user-graduate fa-4x text-primary"></i>
+                </div>
+                <h4 class="fw-bold mb-1">{{ student.full_name }}</h4>
+                <p class="text-muted mb-3"><i class="fas fa-school"></i> Lớp {{ student.class_name }}</p>
+                
+                <div class="d-flex justify-content-center gap-2 mb-4">
+                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill"><i class="fas fa-crown"></i> Cấp {{ student.level }}</span>
+                    <span class="badge bg-success px-3 py-2 rounded-pill"><i class="fas fa-fire"></i> Streak 18 ngày</span>
+                </div>
+                
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Tổng XP:</span> <strong>{{ student.total_xp }} XP</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Bài đã nộp:</span> <strong>{{ total_submissions }}</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Điểm trung bình:</span> <strong>{{ avg_score }}/10</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột Huy hiệu -->
+        <div class="col-md-8">
+            <div class="modern-card bg-white p-4 h-100">
+                <h5 class="fw-bold mb-4 text-primary"><i class="fas fa-medal"></i> Bộ Sưu Tập Huy Hiệu</h5>
+                {% if my_badges %}
+                <div class="row g-3">
+                    {% for sb in my_badges %}
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded bg-light d-flex align-items-center">
+                            <div class="bg-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 60px; height: 60px; border: 2px solid #fbbf24;">
+                                <i class="fas {{ sb.badge.icon }} fa-2x text-warning"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0">{{ sb.badge.name }}</h6>
+                                <small class="text-muted">{{ sb.badge.description }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="fas fa-lock fa-3x mb-3 opacity-50"></i>
+                    <p>Bạn chưa có huy hiệu nào. Hãy tiếp tục luyện tập!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

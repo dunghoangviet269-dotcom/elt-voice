@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Quản Lý Lớp Học - ELT Voice{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="/teacher/dashboard">ELT Voice</a>
+        <a href="/teacher/dashboard" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <!-- Form tạo lớp mới -->
+        <div class="col-md-4">
+            <div class="modern-card bg-white p-4">
+                <h5 class="fw-bold mb-3 text-primary"><i class="fas fa-plus-circle"></i> Tạo Lớp Mới</h5>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên lớp</label>
+                        <input type="text" name="class_name" class="form-control" required placeholder="VD: 8A, 9B...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Môn học</label>
+                        <input type="text" name="subject" class="form-control" value="English" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill"><i class="fas fa-save"></i> Lưu Lớp Học</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Danh sách lớp -->
+        <div class="col-md-8">
+            <div class="modern-card bg-white p-4 h-100">
+                <h5 class="fw-bold mb-3 text-success"><i class="fas fa-chalkboard-teacher"></i> Danh Sách Lớp Học</h5>
+                <div class="row g-3">
+                    {% for c in classes %}
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded bg-light d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h5 class="fw-bold mb-1">{{ c.class_name }}</h5>
+                                    <p class="text-muted small mb-0">Môn: {{ c.subject }}</p>
+                                </div>
+                                <!-- NÚT XÓA LỚP -->
+                                <form action="/teacher/class/delete/{{ c.id }}" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn xóa lớp {{ c.class_name }}?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa lớp"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </div>
+                            <a href="/teacher/class/{{ c.id }}/students" class="btn btn-sm btn-outline-primary w-100 mt-2">
+                                <i class="fas fa-users"></i> Quản lý Học sinh
+                            </a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="col-12 text-center text-muted py-4">
+                        <i class="fas fa-folder-open fa-2x mb-2"></i>
+                        <p>Chưa có lớp học nào. Hãy tạo lớp mới!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

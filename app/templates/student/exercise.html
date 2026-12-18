@@ -1,0 +1,421 @@
+{% extends "base.html" %}
+{% block title %}{{ exercise.title }} - ELT Voice{% endblock %}
+
+{% block extra_css %}
+<style>
+    .word-highlight { padding: 2px 6px; border-radius: 4px; margin: 2px; display: inline-block; font-weight: 600; font-size: 1.1rem; }
+    .word-correct { color: #10b981; background: #ecfdf5; }
+    .word-incorrect { color: #ef4444; background: #fef2f2; text-decoration: line-through; }
+    .word-missing { color: #f59e0b; background: #fffbeb; text-decoration: line-through; }
+    .word-extra { color: #64748b; background: #f1f5f9; }
+    
+    .score-circle {
+        width: 140px; height: 140px; border-radius: 50%;
+        background: conic-gradient(#10b981 calc(var(--score) * 1%), #e2e8f0 0);
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto; position: relative;
+        transition: background 0.5s ease;
+    }
+    .score-circle::before { content: ""; position: absolute; width: 110px; height: 110px; border-radius: 50%; background: white; }
+    .score-value { position: relative; font-size: 2.5rem; font-weight: 800; }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="/student/dashboard">ELT Voice</a>
+        <a href="/student/dashboard" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <!-- CỘT TRÁI: THÔNG TIN BÀI TẬP -->
+        <div class="col-lg-7">
+            <!-- Khung nội dung chính -->
+            <div class="modern-card mb-4 bg-white">
+                <div class="p-3 text-white fw-bold rounded-top" style="background-color: #6366f1;">
+                    <h5 class="mb-0">{{ exercise.title }}</h5>
+                </div>
+                <div class="p-4">
+                    <span class="badge bg-warning text-dark">{{ exercise.difficulty | capitalize }}</span>
+                    <span class="badge bg-info">Khối {{ exercise.grade_level }}</span>
+                    
+                    <h6 class="fw-bold mt-3">Nội dung bài tập:</h6>
+                    <div class="p-3 bg-light rounded mb-3 fs-5 d-flex justify-content-between align-items-center">
+                        <span>{{ exercise.content }}</span>
+                        <!-- NÚT ĐỌC VĂN BẢN BẰNG AI -->
+                        <button onclick="speakText('{{ exercise.content }}')" class="btn btn-sm btn-outline-primary rounded-circle ms-3" title="Nghe đọc mẫu">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    
+                    <h6 class="fw-bold">Hướng dẫn:</h6>
+                    <p class="text-muted">Đọc to, rõ ràng, đúng trọng âm</p>
+                </div>
+            </div>
+
+            <!-- Nghĩa tiếng Việt -->
+            <div class="modern-card p-0 mb-3 bg-white overflow-hidden">
+                <div class="p-2 bg-success text-white fw-bold"><i class="fas fa-language"></i> Nghĩa Tiếng Việt</div>
+                <div class="p-3">{{ exercise.vietnamese_meaning }}</div>
+            </div>
+            
+            <!-- Cách phát âm -->
+            <div class="modern-card p-0 mb-3 bg-white overflow-hidden">
+                <div class="p-2 bg-info text-white fw-bold"><i class="fas fa-volume-up"></i> Cách Phát Âm (IPA)</div>
+                <div class="p-3 font-monospace fs-5 text-primary">{{ exercise.ipa_pronunciation }}</div>
+            </div>
+
+            <!-- Âm thanh mẫu (nếu có) -->
+            {% if exercise.audio_path %}
+            <div class="modern-card p-0 mb-3 bg-white overflow-hidden">
+                <div class="p-2 bg-warning text-dark fw-bold"><i class="fas fa-headphones"></i> Nghe Câu Nói Mẫu</div>
+                <div class="p-3 text-center">
+                    <audio controls class="w-100" style="outline: none;">
+                        <source src="{{ url_for('static', filename=exercise.audio_path) }}" type="audio/mpeg">
+                        Trình duyệt không hỗ trợ phát âm thanh.
+                    </audio>
+                    <small class="text-muted mt-2 d-block">Nghe và bắt chước ngữ điệu của giáo viên trước khi ghi âm.</small>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- CỘT PHẢI: GHI ÂM -->
+        <div class="col-lg-5">
+            <div class="modern-card bg-white text-center">
+                <div class="p-3 bg-success text-white rounded-top">
+                    <h5 class="mb-0"><i class="fas fa-microphone"></i> Ghi Âm Bài Nói</h5>
+                </div>
+                <div class="p-4">
+                    <div class="alert alert-info small text-start"><i class="fas fa-info-circle"></i> Mẹo: Nghe audio mẫu trước khi ghi âm để có phát âm chuẩn nhất.</div>
+                    
+                    <!-- 1. Chưa ghi âm -->
+                    <div id="record-section">
+                        <button id="btn-start" class="btn btn-success btn-lg w-100 rounded-pill mb-2"><i class="fas fa-microphone"></i> Bắt Đầu Ghi Âm</button>
+                        <button id="btn-stop" class="btn btn-danger btn-lg w-100 rounded-pill d-none"><i class="fas fa-stop"></i> Dừng Ghi Âm</button>
+                        <p class="text-muted small mt-2" id="status-text">Nhấn nút trên để bắt đầu ghi âm</p>
+                    </div>
+
+                    <!-- 2. Đã ghi âm xong -->
+                    <div id="preview-section" class="d-none">
+                        <div class="alert alert-success py-2"><i class="fas fa-check-circle"></i> Đã ghi âm xong</div>
+                        <audio id="audio-playback" controls class="w-100 mb-3"></audio>
+                        <div class="d-grid gap-2">
+                            <button id="btn-submit" class="btn btn-primary btn-lg rounded-pill"><i class="fas fa-paper-plane"></i> Nộp Bài & Chấm Điểm</button>
+                            <button id="btn-rerecord" class="btn btn-outline-secondary rounded-pill"><i class="fas fa-redo"></i> Ghi Lại</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 3. Đang phân tích -->
+                    <div id="loading-section" class="d-none">
+                        <div class="spinner-border text-primary my-3" role="status"></div>
+                        <h5 class="text-primary">AI đang phân tích...</h5>
+                        <p class="text-muted small">Vui lòng chờ trong giây lát</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Kết Quả -->
+<div class="modal fade" id="resultModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4">
+            <div class="modal-header bg-success text-white border-0">
+                <h5 class="modal-title"><i class="fas fa-trophy"></i> Kết Quả Bài Nói</h5>
+                <button type="button" class="btn-close btn-close-white" onclick="location.reload()"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <!-- Điểm tổng -->
+                <div class="score-circle mb-3" id="score-circle" style="--score: 0;">
+                    <div class="score-value text-success" id="score-text">0.0</div>
+                </div>
+                
+                <h5 class="fw-bold mb-2" id="feedback-text">Đang tải...</h5>
+                
+                <!-- THẺ XP DUY NHẤT -->
+                <p class="badge bg-warning text-dark px-3 py-2 rounded-pill mb-3" id="xp-text"><i class="fas fa-gift"></i> +0 XP</p>
+
+                <!-- KHỐI HỘP QUÀ MAY MẮN -->
+                <div id="lucky-box-section" class="mb-4">
+                    <button id="btn-lucky-box" class="btn btn-warning btn-lg rounded-pill px-4 fw-bold text-dark shadow-sm">
+                        <i class="fas fa-gift fa-lg me-2"></i> Mở Hộp Quà May Mắn!
+                    </button>
+                </div>
+
+                <!-- 6 Tiêu chí -->
+                <div class="row text-start g-3 mb-4">
+                    <div class="col-6">
+                        <div class="d-flex justify-content-between"><span>Phát âm:</span> <strong id="res-pron">0/2</strong></div>
+                        <div class="progress mb-3" style="height:8px;"><div class="progress-bar bg-success" id="bar-pron" style="width: 0%"></div></div>
+                        
+                        <div class="d-flex justify-content-between"><span>Độ trôi chảy:</span> <strong id="res-flu">0/2</strong></div>
+                        <div class="progress mb-3" style="height:8px;"><div class="progress-bar bg-info" id="bar-flu" style="width: 0%"></div></div>
+
+                        <div class="d-flex justify-content-between"><span>Tự tin:</span> <strong id="res-conf">0/1.5</strong></div>
+                        <div class="progress mb-3" style="height:8px;"><div class="progress-bar bg-danger" id="bar-conf" style="width: 0%"></div></div>
+                    </div>
+                    
+                    <div class="col-6">
+                        <div class="d-flex justify-content-between"><span>Độ rõ ràng:</span> <strong id="res-clar">0/2</strong></div>
+                        <div class="progress mb-3" style="height:8px;"><div class="progress-bar bg-primary" id="bar-clar" style="width: 0%"></div></div>
+                        
+                        <div class="d-flex justify-content-between"><span>Tốc độ:</span> <strong id="res-pace">0/1.5</strong></div>
+                        <div class="progress mb-3" style="height:8px;"><div class="progress-bar bg-warning" id="bar-pace" style="width: 0%"></div></div>
+
+                        <!-- TIÊU CHÍ MỚI: NGỮ ĐIỆU (Tối đa 1.0) -->
+                        <div class="d-flex justify-content-between"><span>Ngữ điệu:</span> <strong id="res-prosody">0/1</strong></div>
+                        <div class="progress mb-3" style="height:8px;"><div class="progress-bar bg-secondary" id="bar-prosody" style="width: 0%"></div></div>
+                    </div>
+                </div>
+
+                <!-- Đánh giá từ AI -->
+                <div class="text-start bg-light p-3 rounded-3 mb-3">
+                    <h6 class="fw-bold text-primary"><i class="fas fa-robot"></i> Phản hồi từ AI:</h6>
+                    <div class="bg-white p-3 border rounded" id="word-analysis"></div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary w-50 rounded-pill" onclick="location.reload()">Thử Lại</button>
+                    <a href="/student/dashboard" class="btn btn-primary w-50 rounded-pill">Bài Tập Khác</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const exerciseId = {{ exercise.id }};
+    const btnStart = document.getElementById('btn-start');
+    const btnStop = document.getElementById('btn-stop');
+    const btnSubmit = document.getElementById('btn-submit');
+    const btnRerecord = document.getElementById('btn-rerecord');
+    
+    const recordSection = document.getElementById('record-section');
+    const previewSection = document.getElementById('preview-section');
+    const loadingSection = document.getElementById('loading-section');
+    const statusText = document.getElementById('status-text');
+    const audioPlayback = document.getElementById('audio-playback');
+    
+    let mediaRecorder;
+    let audioChunks = [];
+    let audioBlob;
+
+    // Hàm Đọc văn bản bằng Web Speech API (Có sẵn trong Chrome/Edge)
+    function speakText(text) {
+        window.speechSynthesis.cancel(); 
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        utterance.pitch = 1.0;
+        const voices = window.speechSynthesis.getVoices();
+        const enVoice = voices.find(v => v.lang === 'en-US' && v.name.includes('Google')) || voices.find(v => v.lang === 'en-US');
+        if (enVoice) utterance.voice = enVoice;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // Bắt đầu ghi âm
+    btnStart.addEventListener('click', async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+            
+            mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+            
+            mediaRecorder.onstop = () => {
+                audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                const audioUrl = URL.createObjectURL(audioBlob);
+                audioPlayback.src = audioUrl;
+                
+                recordSection.classList.add('d-none');
+                previewSection.classList.remove('d-none');
+            };
+
+            mediaRecorder.start();
+            btnStart.classList.add('d-none');
+            btnStop.classList.remove('d-none');
+            statusText.textContent = "🔴 Đang ghi âm...";
+            statusText.classList.add('text-danger');
+            
+        } catch (err) {
+            alert("Không thể truy cập Microphone: " + err.message);
+        }
+    });
+
+    // Dừng ghi âm
+    btnStop.addEventListener('click', () => {
+        mediaRecorder.stop();
+        mediaRecorder.stream.getTracks().forEach(t => t.stop());
+        btnStop.classList.add('d-none');
+        statusText.textContent = "";
+    });
+
+    // Ghi lại
+    btnRerecord.addEventListener('click', () => {
+        audioChunks = [];
+        audioBlob = null;
+        audioPlayback.src = "";
+        previewSection.classList.add('d-none');
+        recordSection.classList.remove('d-none');
+        btnStart.classList.remove('d-none');
+        statusText.textContent = "Nhấn nút trên để bắt đầu ghi âm";
+        statusText.classList.remove('text-danger');
+    });
+
+    // Nộp bài
+    btnSubmit.addEventListener('click', async () => {
+        if (!audioBlob) return;
+        
+        previewSection.classList.add('d-none');
+        loadingSection.classList.remove('d-none');
+        
+        const formData = new FormData();
+        formData.append('audio', audioBlob, 'recording.webm');
+        
+        try {
+            const response = await fetch(`/student/api/submit_audio/${exerciseId}`, {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+            
+            if(result.success) {
+                loadingSection.classList.add('d-none');
+                showResult(result.data);
+            } else {
+                alert(result.message || "Lỗi phân tích");
+                location.reload();
+            }
+        } catch (e) {
+            console.error(e);
+            alert("Lỗi kết nối server!");
+            location.reload();
+        }
+    });
+
+    // Hiển thị kết quả
+    function showResult(data) {
+        loadingSection.classList.add('d-none');
+        const res = data;
+        
+        // --- CẬP NHẬT VÒNG TRÒN ĐIỂM (ĐỔI MÀU THEO ĐIỂM) ---
+        const circle = document.getElementById('score-circle');
+        const scoreText = document.getElementById('score-text');
+        
+        circle.style.setProperty('--score', res.overall_score * 10);
+        scoreText.textContent = res.overall_score;
+        
+        // Đổi màu vòng tròn dựa trên điểm
+        if (res.overall_score >= 8) {
+            circle.style.background = 'conic-gradient(#10b981 calc(var(--score) * 1%), #e2e8f0 0)';
+            scoreText.className = "score-value text-success";
+        } else if (res.overall_score >= 5) {
+            circle.style.background = 'conic-gradient(#f59e0b calc(var(--score) * 1%), #e2e8f0 0)';
+            scoreText.className = "score-value text-warning";
+        } else {
+            circle.style.background = 'conic-gradient(#ef4444 calc(var(--score) * 1%), #e2e8f0 0)';
+            scoreText.className = "score-value text-danger";
+        }
+
+        // --- CẬP NHẬT FEEDBACK ---
+        const fbEl = document.getElementById('feedback-text');
+        fbEl.textContent = res.feedback;
+        
+        // Nếu đọc sai quá nhiều (điểm phát âm < 1), hiển thị màu đỏ và icon cảnh báo
+        if (res.scores.pronunciation < 1.0) {
+            fbEl.className = "fw-bold mb-2 text-danger";
+        } else if (res.overall_score >= 8) {
+            fbEl.className = "fw-bold mb-2 text-success";
+        } else if (res.overall_score >= 5) {
+            fbEl.className = "fw-bold mb-2 text-warning";
+        } else {
+            fbEl.className = "fw-bold mb-2 text-danger";
+        }
+
+        document.getElementById('xp-text').innerHTML = `<i class="fas fa-gift"></i> +${res.xp_earned} XP nhận được!`;
+        
+        // Cập nhật 6 thanh tiến trình
+        document.getElementById('res-pron').textContent = res.scores.pronunciation + "/2";
+        document.getElementById('bar-pron').style.width = (res.scores.pronunciation / 2 * 100) + "%";
+        
+        document.getElementById('res-flu').textContent = res.scores.fluency + "/2";
+        document.getElementById('bar-flu').style.width = (res.scores.fluency / 2 * 100) + "%";
+        
+        document.getElementById('res-conf').textContent = res.scores.confidence + "/1.5";
+        document.getElementById('bar-conf').style.width = (res.scores.confidence / 1.5 * 100) + "%";
+        
+        document.getElementById('res-clar').textContent = res.scores.clarity + "/2";
+        document.getElementById('bar-clar').style.width = (res.scores.clarity / 2 * 100) + "%";
+        
+        document.getElementById('res-pace').textContent = res.scores.speed + "/1.5";
+        document.getElementById('bar-pace').style.width = (res.scores.speed / 1.5 * 100) + "%";
+
+        // Cập nhật điểm Ngữ điệu
+        document.getElementById('res-prosody').textContent = res.scores.prosody + "/1";
+        document.getElementById('bar-prosody').style.width = (res.scores.prosody / 1 * 100) + "%";
+
+        const wordContainer = document.getElementById('word-analysis');
+        let html = "";
+        res.word_analysis.forEach(item => {
+            if(item.status === 'correct') {
+                html += `<span class="word-highlight word-correct"><i class="fas fa-check"></i> ${item.word}</span>`;
+            } else if(item.status === 'incorrect') {
+                html += `<span class="word-highlight word-incorrect"><i class="fas fa-times"></i> ${item.word}</span>`;
+            } else if(item.status === 'missing') {
+                html += `<span class="word-highlight word-missing"><i class="fas fa-minus-circle"></i> ${item.word}</span>`;
+            } else if(item.status === 'extra') {
+                html += `<span class="word-highlight word-extra"><i class="fas fa-plus-circle"></i> ${item.word}</span>`;
+            }
+        });
+        wordContainer.innerHTML = html;
+
+        const modal = new bootstrap.Modal(document.getElementById('resultModal'));
+        modal.show();
+    }
+
+    // --- XỬ LÝ HỘP QUÀ MAY MẮN (MỚI THÊM) ---
+    document.addEventListener('DOMContentLoaded', () => {
+        const luckyBoxBtn = document.getElementById('btn-lucky-box');
+        const luckyBoxSection = document.getElementById('lucky-box-section');
+
+        if (luckyBoxBtn) {
+            luckyBoxBtn.addEventListener('click', async () => {
+                luckyBoxBtn.disabled = true;
+                luckyBoxBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Đang mở quà...';
+
+                try {
+                    const response = await fetch('/student/api/lucky_box', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    const data = await response.json();
+
+                    if (data.success) {
+                        luckyBoxSection.innerHTML = `
+                            <div class="alert alert-success border-2 border-success p-3 rounded-4 animate__animated animate__bounceIn">
+                                <h5 class="fw-bold mb-1">${data.reward}</h5>
+                                <small class="text-muted">${data.type === 'badge' ? 'Huy hiệu này sẽ xuất hiện trên Dashboard của bạn!' : 'Điểm XP đã được cộng vào tài khoản của bạn!'}</small>
+                            </div>
+                        `;
+                    } else {
+                        luckyBoxBtn.disabled = false;
+                        luckyBoxBtn.innerHTML = '<i class="fas fa-gift me-2"></i> Thử Lại';
+                        alert(data.message || "Có lỗi xảy ra!");
+                    }
+                } catch (error) {
+                    console.error("Lỗi mở hộp quà:", error);
+                    luckyBoxBtn.disabled = false;
+                    luckyBoxBtn.innerHTML = '<i class="fas fa-gift me-2"></i> Thử Lại';
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

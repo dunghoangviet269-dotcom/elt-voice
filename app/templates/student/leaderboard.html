@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Bảng Xếp Hạng - ELT Voice{% endblock %}
+
+{% block extra_css %}
+<style>
+    .podium-card {
+        transition: transform 0.3s;
+    }
+    .podium-card:hover {
+        transform: translateY(-5px);
+    }
+    .rank-1 { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: white; }
+    .rank-2 { background: linear-gradient(135deg, #cbd5e1, #94a3b8); color: white; }
+    .rank-3 { background: linear-gradient(135deg, #d97706, #b45309); color: white; }
+    
+    .top-1-avatar { width: 100px; height: 100px; font-size: 3rem; border: 4px solid #fbbf24; }
+    .top-2-avatar { width: 80px; height: 80px; font-size: 2.5rem; border: 4px solid #cbd5e1; }
+    .top-3-avatar { width: 80px; height: 80px; font-size: 2.5rem; border: 4px solid #d97706; }
+    
+    .list-group-item.active-student {
+        background-color: #eef2ff;
+        border-left: 4px solid #6366f1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="/student/dashboard">ELT Voice</a>
+        <a href="/student/dashboard" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="text-center mb-5">
+        <h1 class="fw-bold mb-2"><i class="fas fa-trophy text-warning"></i> Bảng Xếp Hạng</h1>
+        <p class="text-muted">Vinh danh những học sinh chăm chỉ nhất hệ thống</p>
+    </div>
+
+    <!-- Vinh danh Top 3 -->
+    <div class="row justify-content-center align-items-end mb-5 g-3">
+        {% if top_students|length > 1 %}
+        <!-- Top 2 -->
+        <div class="col-md-4 col-6 order-1 order-md-1">
+            <div class="modern-card p-4 text-center podium-card rank-2">
+                <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3 top-2-avatar">
+                    <i class="fas fa-user-graduate text-secondary"></i>
+                </div>
+                <h5 class="fw-bold mb-1">{{ top_students[1].full_name }}</h5>
+                <p class="mb-0 text-white-50">{{ top_students[1].class_name }}</p>
+                <h4 class="fw-bold mt-2">{{ top_students[1].total_xp }} XP</h4>
+                <div class="badge bg-light text-dark mt-2">Hạng 2</div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if top_students|length > 0 %}
+        <!-- Top 1 -->
+        <div class="col-md-4 col-12 order-0 order-md-2 mb-3 mb-md-0">
+            <div class="modern-card p-4 text-center podium-card rank-1 shadow-lg" style="transform: scale(1.05); z-index: 10;">
+                <i class="fas fa-crown fa-2x mb-2 text-warning"></i>
+                <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3 top-1-avatar">
+                    <i class="fas fa-user-graduate text-warning"></i>
+                </div>
+                <h4 class="fw-bold mb-1">{{ top_students[0].full_name }}</h4>
+                <p class="mb-0 text-white-50">{{ top_students[0].class_name }}</p>
+                <h3 class="fw-bold mt-2">{{ top_students[0].total_xp }} XP</h3>
+                <div class="badge bg-light text-dark mt-2 fs-6">Quán Quân</div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if top_students|length > 2 %}
+        <!-- Top 3 -->
+        <div class="col-md-4 col-6 order-2 order-md-3">
+            <div class="modern-card p-4 text-center podium-card rank-3">
+                <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3 top-3-avatar">
+                    <i class="fas fa-user-graduate text-warning"></i>
+                </div>
+                <h5 class="fw-bold mb-1">{{ top_students[2].full_name }}</h5>
+                <p class="mb-0 text-white-50">{{ top_students[2].class_name }}</p>
+                <h4 class="fw-bold mt-2">{{ top_students[2].total_xp }} XP</h4>
+                <div class="badge bg-light text-dark mt-2">Hạng 3</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Bảng danh sách các hạng còn lại -->
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="modern-card bg-white overflow-hidden">
+                <div class="p-3 bg-primary text-white">
+                    <h5 class="mb-0 fw-bold">Bảng Thành Tích</h5>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for student in top_students %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-3 {% if student.id == current_student.id %}active-student{% endif %}">
+                        <div class="d-flex align-items-center">
+                            <span class="fw-bold fs-5 me-4 text-muted" style="width: 30px;">#{{ loop.index }}</span>
+                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                <i class="fas fa-user text-secondary"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">
+                                    {{ student.full_name }} 
+                                    {% if student.id == current_student.id %}<span class="badge bg-primary ms-2">Bạn</span>{% endif %}
+                                </h6>
+                                <small class="text-muted">Lớp {{ student.class_name }}</small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-warning text-dark fs-6">{{ student.total_xp }} XP</span>
+                            <br>
+                            <small class="text-muted">Cấp {{ student.level }}</small>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <!-- Thứ hạng của bản thân (nếu nằm ngoài Top 20) -->
+            {% if current_rank and current_rank > 20 %}
+            <div class="alert alert-info mt-4 text-center shadow-sm">
+                <h5 class="fw-bold mb-2">Thứ hạng của bạn: #{{ current_rank }}</h5>
+                <p class="mb-0">Bạn có <strong>{{ current_student.total_xp }} XP</strong>. Hãy tiếp tục luyện tập để lọt vào Top 20 nhé!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

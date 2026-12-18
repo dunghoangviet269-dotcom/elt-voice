@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Phân Tích - ELT Voice{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="/teacher/dashboard">ELT Voice</a>
+        <div>
+            <a href="/teacher/export/excel" class="btn btn-warning btn-sm me-2 fw-bold text-dark"><i class="fas fa-file-excel"></i> Xuất File Excel</a>
+            <a href="/teacher/dashboard" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <!-- TIÊU ĐỀ VÀ THANH LỌC THEO KHỐI -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h2 class="fw-bold mb-0">Báo Cáo Phân Tích</h2>
+        
+        <form method="GET" action="/teacher/analytics" class="d-flex align-items-center bg-white p-2 rounded-pill shadow-sm border">
+            <label class="ms-2 me-2 fw-bold text-primary"><i class="fas fa-filter"></i> Lọc theo Khối:</label>
+            <select name="grade" class="form-select form-select-sm border-0 fw-bold" style="width: 160px;" onchange="this.form.submit()">
+                <option value="0" {% if selected_grade == 0 %}selected{% endif %}>Tất cả các khối</option>
+                <option value="6" {% if selected_grade == 6 %}selected{% endif %}>Khối 6</option>
+                <option value="7" {% if selected_grade == 7 %}selected{% endif %}>Khối 7</option>
+                <option value="8" {% if selected_grade == 8 %}selected{% endif %}>Khối 8</option>
+                <option value="9" {% if selected_grade == 9 %}selected{% endif %}>Khối 9</option>
+            </select>
+        </form>
+    </div>
+    
+    <div class="row g-4">
+        <!-- Biểu đồ lượt nộp bài -->
+        <div class="col-md-7">
+            <div class="modern-card bg-white p-4 h-100">
+                <h5 class="fw-bold mb-3 text-primary">
+                    <i class="fas fa-chart-bar"></i> Lượt Nộp Bài Theo Bài Tập
+                    {% if selected_grade > 0 %}
+                        <span class="badge bg-primary ms-2">Khối {{ selected_grade }}</span>
+                    {% else %}
+                        <span class="badge bg-secondary ms-2">Tất cả</span>
+                    {% endif %}
+                </h5>
+                {% if labels %}
+                <canvas id="exerciseChart" height="150"></canvas>
+                {% else %}
+                <div class="alert alert-info text-center mt-3">Chưa có dữ liệu nộp bài cho khối này.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Bảng xếp hạng Học sinh -->
+        <div class="col-md-5">
+            <div class="modern-card bg-white p-4 h-100">
+                <h5 class="fw-bold mb-3 text-success">
+                    <i class="fas fa-trophy"></i> Top 5 Học Sinh Xuất Sắc
+                    {% if selected_grade > 0 %}
+                        <span class="badge bg-success ms-2">Khối {{ selected_grade }}</span>
+                    {% endif %}
+                </h5>
+                <ul class="list-group list-group-flush">
+                    {% for student in top_students %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-warning text-dark rounded-circle me-2 p-2">{{ loop.index }}</span>
+                            <strong>{{ student.full_name }}</strong>
+                        </div>
+                        <span class="badge bg-success fs-6">{{ "%.1f"|format(student.avg_score) }}/10</span>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item text-muted text-center border-0 py-4">
+                        <i class="fas fa-user-graduate fa-2x mb-2 opacity-50 d-block"></i>
+                        Chưa có dữ liệu cho khối này
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    {% if labels %}
+    const ctx = document.getElementById('exerciseChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ labels | safe }},
+            datasets: [{
+                label: 'Số lượt nộp',
+                data: {{ data | safe }},
+                backgroundColor: '#6366f1',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { 
+                y: { beginAtZero: true, ticks: { stepSize: 1 } },
+                x: { ticks: { autoSkip: false, maxRotation: 45, minRotation: 45 } }
+            }
+        }
+    });
+    {% endif %}
+</script>
+{% endblock %}

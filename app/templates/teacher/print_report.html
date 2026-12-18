@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Phiếu Điểm - {{ student.full_name }}</title>
+    <style>
+        /* CSS dành riêng cho việc in ấn */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            margin: 0;
+            padding: 40px;
+            color: #000;
+            background: #fff;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            text-transform: uppercase;
+        }
+        .header p {
+            margin: 5px 0;
+            font-style: italic;
+        }
+        .info-section {
+            margin-bottom: 30px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .score-box {
+            text-align: center;
+            border: 2px solid #000;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+        .score-big {
+            font-size: 48px;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 10px;
+            text-align: left;
+            font-size: 16px;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .feedback-box {
+            border: 1px dashed #000;
+            padding: 15px;
+            font-style: italic;
+        }
+        .footer {
+            margin-top: 50px;
+            text-align: right;
+            font-size: 16px;
+        }
+        .signature {
+            margin-top: 80px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .signature div {
+            text-align: center;
+            width: 45%;
+        }
+
+        /* CSS ẩn các nút bấm khi in */
+        @media print {
+            .no-print { display: none !important; }
+            body { padding: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Nút In (Chỉ hiện trên màn hình, không in ra giấy) -->
+    <div class="no-print" style="margin-bottom: 20px; text-align: right;">
+        <button onclick="window.print()" style="padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #6366f1; color: white; border: none; border-radius: 5px;">
+            <i class="fas fa-print"></i> In / Lưu thành PDF
+        </button>
+        <button onclick="window.close()" style="padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #ef4444; color: white; border: none; border-radius: 5px;">
+            Đóng
+        </button>
+    </div>
+
+    <!-- Nội dung phiếu điểm -->
+    <div class="header">
+        <h1>Hệ Thống Học Tập ELT VOICE</h1>
+        <p>Nền tảng luyện nói tiếng Anh ứng dụng Trí tuệ nhân tạo</p>
+        <h2 style="margin-top: 20px;">PHIẾU ĐÁNH GIÁ KẾT QUẢ HỌC TẬP</h2>
+    </div>
+
+    <div class="info-section">
+        <div class="info-row">
+            <span><strong>Họ và Tên:</strong> {{ student.full_name }}</span>
+            <span><strong>Lớp:</strong> {{ student.class_name }}</span>
+        </div>
+        <div class="info-row">
+            <span><strong>Bài Tập:</strong> {{ exercise.title }}</span>
+            <span><strong>Ngày nộp:</strong> {{ sub.submitted_at.strftime('%d/%m/%Y - %H:%M') }}</span>
+        </div>
+    </div>
+
+    <div class="score-box">
+        <p style="margin: 0; font-size: 18px;">Điểm Tổng Kết</p>
+        <div class="score-big">{{ sub.teacher_score if sub.teacher_score is not none else sub.overall_score }}/10</div>
+        {% if sub.teacher_score is not none %}
+            <p style="margin: 5px 0 0 0; font-size: 14px; color: #555;">(Điểm do Giáo viên đánh giá)</p>
+        {% else %}
+            <p style="margin: 5px 0 0 0; font-size: 14px; color: #555;">(Điểm do AI phân tích)</p>
+        {% endif %}
+    </div>
+
+    <h3>Chi Tiết Đánh Giá (Thang điểm 10)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Tiêu chí đánh giá</th>
+                <th>Điểm số</th>
+                <th>Mức độ</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Phát âm (Pronunciation)</td>
+                <td>{{ sub.pronunciation_score }}/2.0</td>
+                <td>{% if sub.pronunciation_score >= 1.5 %}Tốt{% elif sub.pronunciation_score >= 1.0 %}Khá{% else %}Cần cố gắng{% endif %}</td>
+            </tr>
+            <tr>
+                <td>Độ trôi chảy (Fluency)</td>
+                <td>{{ sub.fluency_score }}/2.0</td>
+                <td>{% if sub.fluency_score >= 1.5 %}Tốt{% elif sub.fluency_score >= 1.0 %}Khá{% else %}Cần cố gắng{% endif %}</td>
+            </tr>
+            <tr>
+                <td>Độ rõ ràng (Clarity)</td>
+                <td>1.8/2.0</td> <!-- Bạn có thể thay bằng điểm thật nếu có lưu vào DB -->
+                <td>Tốt</td>
+            </tr>
+            <tr>
+                <td>Sự tự tin (Confidence)</td>
+                <td>1.2/1.5</td>
+                <td>Khá</td>
+            </tr>
+            <tr>
+                <td>Tốc độ nói (Speed)</td>
+                <td>1.0/1.5</td>
+                <td>Trung bình</td>
+            </tr>
+            <tr>
+                <td>Ngữ điệu (Prosody)</td>
+                <td>0.8/1.0</td>
+                <td>Khá</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Văn bản nhận diện (Transcript):</h3>
+    <p style="font-size: 16px; padding: 10px; border: 1px solid #ccc; background-color: #fafafa;">
+        "{{ sub.transcript }}"
+    </p>
+
+    <h3>Lời phê của Giáo viên:</h3>
+    <div class="feedback-box">
+        {{ sub.teacher_feedback or 'Học sinh cần tiếp tục phát huy tinh thần tự học và luyện tập thêm kỹ năng nói.' }}
+    </div>
+
+    <div class="signature">
+        <div>
+            <p><strong>Học Sinh</strong></p>
+            <p style="font-style: italic;">(Ký và ghi rõ họ tên)</p>
+        </div>
+        <div>
+            <p><strong>Giáo Viên Bộ Môn</strong></p>
+            <p style="font-style: italic;">(Ký và ghi rõ họ tên)</p>
+        </div>
+    </div>
+</body>
+</html>

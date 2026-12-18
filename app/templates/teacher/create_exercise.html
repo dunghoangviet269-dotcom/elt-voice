@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Tạo Bài Tập Mới - ELT Voice{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="/teacher/dashboard">ELT Voice</a>
+        <a href="/teacher/dashboard" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="modern-card bg-white overflow-hidden">
+                <div class="p-4 text-white" style="background-color: #6366f1;">
+                    <h3 class="mb-0"><i class="fas fa-plus-circle"></i> Tạo Bài Tập Mới</h3>
+                    <p class="mb-0 text-white-50 mt-1">Soạn nội dung bài tập để giao cho học sinh luyện nói.</p>
+                </div>
+                <div class="p-4">
+                    <!-- Hiển thị thông báo -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="row mb-3">
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold">Tiêu đề bài tập <span class="text-danger">*</span></label>
+                                <input type="text" name="title" class="form-control form-control-lg" required placeholder="VD: My School">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Khối lớp</label>
+                                <select name="grade_level" class="form-select form-select-lg">
+                                    <option value="6">Khối 6</option>
+                                    <option value="7">Khối 7</option>
+                                    <option value="8" selected>Khối 8</option>
+                                    <option value="9">Khối 9</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Độ khó</label>
+                                <select name="difficulty" class="form-select">
+                                    <option value="beginner">Cơ bản (Beginner)</option>
+                                    <option value="intermediate" selected>Trung bình (Intermediate)</option>
+                                    <option value="advanced">Nâng cao (Advanced)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <!-- Ô CHỌN LỚP HỌC MỚI THÊM -->
+                                <label class="form-label fw-bold text-primary"><i class="fas fa-chalkboard-teacher"></i> Giao cho Lớp (Tùy chọn)</label>
+                                <select name="class_id" class="form-select border-primary">
+                                    <option value="">-- Giao cho tất cả học sinh --</option>
+                                    {% for c in classes %}
+                                    <option value="{{ c.id }}">Lớp {{ c.class_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nội dung câu tiếng Anh <span class="text-danger">*</span></label>
+                            <textarea name="content" class="form-control" rows="3" required placeholder="VD: I have many friends at school."></textarea>
+                            <small class="text-muted">Đây là câu mẫu mà học sinh sẽ đọc theo.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nghĩa Tiếng Việt</label>
+                            <textarea name="vietnamese_meaning" class="form-control" rows="2" placeholder="VD: Tôi có nhiều bạn bè ở trường."></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Cách phát âm (IPA)</label>
+                            <textarea name="ipa_pronunciation" class="form-control font-monospace" rows="2" placeholder="VD: /aɪ hæv ˈmɛni frɛndz æt skuːl/"></textarea>
+                        </div>
+
+                        <div class="mb-4 p-3 bg-light rounded border">
+                            <label class="form-label fw-bold"><i class="fas fa-headphones text-primary"></i> Tải lên câu nói mẫu (Audio)</label>
+                            <input type="file" name="audio_sample" class="form-control" accept="audio/*">
+                            <small class="text-muted">Tải lên file MP3 hoặc WAV để học sinh nghe trước khi ghi âm.</small>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill">
+                                <i class="fas fa-save"></i> Lưu Bài Tập
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

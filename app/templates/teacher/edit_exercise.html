@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Chỉnh sửa Bài tập - ELT Voice{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="/teacher/dashboard">ELT Voice</a>
+        <a href="/teacher/exercises" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="modern-card bg-white overflow-hidden">
+                <div class="p-4 text-white" style="background-color: #f59e0b;">
+                    <h3 class="mb-0"><i class="fas fa-edit"></i> Chỉnh Sửa Bài Tập</h3>
+                </div>
+                <div class="p-4">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="row mb-3">
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold">Tiêu đề bài tập</label>
+                                <input type="text" name="title" class="form-control" value="{{ ex.title }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Khối lớp</label>
+                                <select name="grade_level" class="form-select">
+                                    <option value="6" {% if ex.grade_level == 6 %}selected{% endif %}>Khối 6</option>
+                                    <option value="7" {% if ex.grade_level == 7 %}selected{% endif %}>Khối 7</option>
+                                    <option value="8" {% if ex.grade_level == 8 %}selected{% endif %}>Khối 8</option>
+                                    <option value="9" {% if ex.grade_level == 9 %}selected{% endif %}>Khối 9</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Độ khó</label>
+                                <select name="difficulty" class="form-select">
+                                    <option value="beginner" {% if ex.difficulty == 'beginner' %}selected{% endif %}>Cơ bản</option>
+                                    <option value="intermediate" {% if ex.difficulty == 'intermediate' %}selected{% endif %}>Trung bình</option>
+                                    <option value="advanced" {% if ex.difficulty == 'advanced' %}selected{% endif %}>Nâng cao</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-primary">Giao cho Lớp</label>
+                                <select name="class_id" class="form-select border-primary">
+                                    <option value="">-- Tất cả học sinh --</option>
+                                    {% for c in classes %}
+                                    <option value="{{ c.id }}" {% if ex.class_id == c.id %}selected{% endif %}>Lớp {{ c.class_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nội dung câu tiếng Anh</label>
+                            <textarea name="content" class="form-control" rows="3" required>{{ ex.content }}</textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nghĩa Tiếng Việt</label>
+                            <textarea name="vietnamese_meaning" class="form-control" rows="2">{{ ex.vietnamese_meaning or '' }}</textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Cách phát âm (IPA)</label>
+                            <textarea name="ipa_pronunciation" class="form-control font-monospace" rows="2">{{ ex.ipa_pronunciation or '' }}</textarea>
+                        </div>
+
+                        <div class="mb-4 p-3 bg-light rounded border">
+                            <label class="form-label fw-bold"><i class="fas fa-headphones text-primary"></i> File âm thanh mẫu</label>
+                            {% if ex.audio_path %}
+                            <div class="mb-2">
+                                <audio controls style="height: 40px;">
+                                    <source src="{{ url_for('static', filename=ex.audio_path) }}" type="audio/mpeg">
+                                </audio>
+                                <small class="text-success d-block mt-1"><i class="fas fa-check-circle"></i> Đã có file âm thanh (AI tạo)</small>
+                            </div>
+                            {% endif %}
+                            <input type="file" name="audio_sample" class="form-control" accept="audio/*">
+                            <small class="text-muted">Tải lên file mới nếu muốn thay thế. Bỏ trống để giữ nguyên file cũ hoặc tự động tạo lại nếu đổi câu.</small>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-warning btn-lg rounded-pill fw-bold text-dark">
+                                <i class="fas fa-save"></i> Lưu Thay Đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

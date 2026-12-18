@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ELT Voice{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        /* Biến màu cho Light Mode (Mặc định) */
+        :root {
+            --bg-color: #f8fafc;
+            --text-color: #1e293b;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        /* Biến màu cho Dark Mode */
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --text-color: #f1f5f9;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+        }
+
+        /* Áp dụng biến màu */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Ghi đè màu nền của các thẻ khi ở Dark Mode */
+        .modern-card, .bg-white, .card, .list-group-item, .modal-content {
+            background-color: var(--card-bg) !important;
+            color: var(--text-color) !important;
+            border-color: var(--border-color) !important;
+        }
+        
+        /* Đổi màu chữ phụ (text-muted) cho dễ đọc ở Dark Mode */
+        [data-theme="dark"] .text-muted { color: #94a3b8 !important; }
+        [data-theme="dark"] .bg-light { background-color: #334155 !important; }
+        [data-theme="dark"] .table-hover tbody tr:hover { color: white; }
+        [data-theme="dark"] .table-light { background-color: #1e293b !important; color: white; }
+        [data-theme="dark"] .text-dark { color: var(--text-color) !important; }
+        [data-theme="dark"] .border { border-color: var(--border-color) !important; }
+
+        /* Hiệu ứng thẻ Card */
+        .bg-gradient-purple { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .modern-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+        .modern-card:hover { transform: translateY(-3px); }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body data-theme="light"> <!-- Thêm thuộc tính data-theme -->
+    {% block content %}{% endblock %}
+    
+    <!-- Mobile Bottom Navigation (Chỉ hiện trên điện thoại) -->
+    <nav class="navbar fixed-bottom bg-white border-top d-md-none shadow-lg" style="z-index: 1050;">
+        <div class="container-fluid px-0">
+            <div class="d-flex justify-content-around w-100">
+                <a href="/student/dashboard" class="btn btn-link text-decoration-none text-center flex-fill py-2">
+                    <i class="fas fa-home fa-lg text-primary"></i>
+                    <div style="font-size: 10px; color: #64748b;">Trang chủ</div>
+                </a>
+                <a href="/student/exercises" class="btn btn-link text-decoration-none text-center flex-fill py-2">
+                    <i class="fas fa-book-open fa-lg text-secondary"></i>
+                    <div style="font-size: 10px; color: #64748b;">Bài tập</div>
+                </a>
+                <a href="/student/history" class="btn btn-link text-decoration-none text-center flex-fill py-2">
+                    <i class="fas fa-history fa-lg text-secondary"></i>
+                    <div style="font-size: 10px; color: #64748b;">Lịch sử</div>
+                </a>
+                <a href="/student/recommendations" class="btn btn-link text-decoration-none text-center flex-fill py-2">
+                    <i class="fas fa-magic fa-lg text-warning"></i>
+                    <div style="font-size: 10px; color: #64748b;">Gợi ý</div>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- KHUNG CHATBOT AI -->
+    <!-- Nút bấm mở Chat -->
+    <button id="chat-toggle-btn" class="btn btn-primary rounded-circle shadow-lg position-fixed" style="bottom: 80px; right: 20px; z-index: 1060; width: 50px; height: 50px;">
+        <i class="fas fa-robot fs-5"></i>
+    </button>
+
+    <!-- Khung chat (Ẩn mặc định) -->
+    <div id="chat-window" class="card shadow-lg position-fixed d-none" style="bottom: 140px; right: 20px; width: 320px; z-index: 1060; border-radius: 16px; overflow: hidden; border: none;">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold"><i class="fas fa-robot"></i> ELT Bot Trợ Lý</h6>
+            <button type="button" class="btn-close btn-close-white" onclick="document.getElementById('chat-window').classList.add('d-none')"></button>
+        </div>
+        <div id="chat-messages" class="card-body bg-light" style="height: 280px; overflow-y: auto;">
+            <!-- Tin nhắn chào mừng -->
+            <div class="d-flex mb-2">
+                <div class="bg-white p-2 rounded shadow-sm" style="max-width: 85%;">
+                    <small>Chào bạn! Mình là ELT Bot. Bạn cần hỏi gì về từ vựng, ngữ pháp hay cách phát âm không?</small>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer bg-white p-2">
+            <div class="input-group">
+                <input type="text" id="chat-input" class="form-control" placeholder="Nhập câu hỏi...">
+                <button class="btn btn-primary" id="chat-send-btn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nút bật/tắt Dark Mode (Nổi ở góc phải) -->
+    <button id="theme-toggle" class="btn btn-light rounded-circle shadow position-fixed" style="bottom: 20px; right: 20px; z-index: 1060; width: 50px; height: 50px;">
+        <i class="fas fa-moon text-primary fs-5" id="theme-icon"></i>
+    </button>
+
+    <!-- CSS điều chỉnh cho Mobile -->
+    <style>
+        @media (max-width: 768px) {
+            body { padding-bottom: 70px; /* Tránh bị thanh điều hướng che mất nội dung */ }
+            .modern-card { border-radius: 12px; }
+            .container { padding-left: 12px; padding-right: 12px; }
+        }
+    </style>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script xử lý Dark Mode -->
+    <script>
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        
+        // Lấy theme đã lưu (nếu có), mặc định là light
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        
+        // Áp dụng theme khi tải trang
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        updateIcon(currentTheme);
+
+        themeToggleBtn.addEventListener('click', () => {
+            // Lấy theme hiện tại
+            let theme = document.documentElement.getAttribute('data-theme');
+            
+            // Đổi theme
+            let newTheme = theme === 'light' ? 'dark' : 'light';
+            
+            // Cập nhật DOM và LocalStorage
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            updateIcon(newTheme);
+        });
+
+        function updateIcon(theme) {
+            if (theme === 'dark') {
+                themeIcon.className = 'fas fa-sun text-warning fs-5';
+            } else {
+                themeIcon.className = 'fas fa-moon text-primary fs-5';
+            }
+        }
+    </script>
+
+    <!-- Script xử lý Chatbot (ĐÃ NÂNG CẤP TYPEWRITER EFFECT) -->
+    <script>
+        const chatToggleBtn = document.getElementById('chat-toggle-btn');
+        const chatWindow = document.getElementById('chat-window');
+        const chatInput = document.getElementById('chat-input');
+        const chatSendBtn = document.getElementById('chat-send-btn');
+        const chatMessages = document.getElementById('chat-messages');
+
+        // Bật/tắt khung chat
+        chatToggleBtn.addEventListener('click', () => {
+            chatWindow.classList.toggle('d-none');
+        });
+
+        // Hàm thêm tin nhắn thông thường (của User)
+        function appendMessage(text, isUser) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `d-flex mb-2 ${isUser ? 'justify-content-end' : ''}`;
+            const bgClass = isUser ? 'bg-primary text-white' : 'bg-white text-dark';
+            
+            msgDiv.innerHTML = `<div class="${bgClass} p-2 rounded shadow-sm" style="max-width: 85%; font-size: 14px;">${text}</div>`;
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Hàm hiệu ứng gõ chữ (Typewriter effect) cho Bot
+        function typeWriterEffect(text) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'd-flex mb-2';
+            msgDiv.innerHTML = `<div class="bg-white text-dark p-2 rounded shadow-sm" style="max-width: 85%; font-size: 14px;"></div>`;
+            const contentDiv = msgDiv.querySelector('div');
+            chatMessages.appendChild(msgDiv);
+
+            let i = 0;
+            const speed = 30; // Tốc độ gõ (ms/ký tự) - càng nhỏ càng nhanh
+            
+            function type() {
+                if (i < text.length) {
+                    contentDiv.innerHTML += text.charAt(i);
+                    i++;
+                    chatMessages.scrollTop = chatMessages.scrollHeight; // Cuộn xuống
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        // Gửi tin nhắn
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Hiển thị tin nhắn của User
+            appendMessage(message, true);
+            chatInput.value = '';
+
+            // Hiển thị trạng thái đang gõ (Typing...)
+            const loadingId = 'loading-' + Date.now();
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = loadingId;
+            loadingDiv.className = 'd-flex mb-2';
+            loadingDiv.innerHTML = `<div class="bg-white p-2 rounded shadow-sm"><small><i class="fas fa-spinner fa-spin text-primary"></i> Đang suy nghĩ...</small></div>`;
+            chatMessages.appendChild(loadingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                const response = await fetch('/student/api/chatbot', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                const data = await response.json();
+                
+                // Xóa loading
+                document.getElementById(loadingId).remove();
+                
+                if (data.success) {
+                    typeWriterEffect(data.reply); // Gọi hiệu ứng gõ chữ
+                } else {
+                    appendMessage("Xin lỗi, mình đang gặp sự cố kết nối!", false);
+                }
+            } catch (error) {
+                document.getElementById(loadingId).remove();
+                appendMessage("Xin lỗi, không thể kết nối đến server!", false);
+            }
+        }
+
+        // Bắt sự kiện click và Enter
+        chatSendBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

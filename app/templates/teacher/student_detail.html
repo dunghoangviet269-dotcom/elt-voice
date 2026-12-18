@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Chi Tiết Học Sinh - ELT Voice{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="/teacher/dashboard">ELT Voice</a>
+        <a href="/teacher/students" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <!-- Cột trái: Thông tin học sinh -->
+        <div class="col-md-4">
+            <div class="modern-card bg-white p-4 text-center mb-4">
+                <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="fas fa-user-graduate fa-3x text-primary"></i>
+                </div>
+                <h4 class="fw-bold">{{ student.full_name }}</h4>
+                <p class="text-muted">Lớp: {{ student.class_name }}</p>
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Ngày tham gia:</span> 
+                    <strong>{{ student.created_at.strftime('%d/%m/%Y') if student.created_at else 'N/A' }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Tổng số bài nộp:</span> <strong>{{ total_subs }}</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Điểm trung bình:</span> <strong>{{ avg_score }}/10</strong>
+                </div>
+            </div>
+
+            <!-- Huy hiệu đã đạt được -->
+            <div class="modern-card bg-white p-4">
+                <h5 class="fw-bold mb-3"><i class="fas fa-medal text-warning"></i> Huy Hiệu Đã Đạt</h5>
+                {% if my_badges %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for sb in my_badges %}
+                    <div class="text-center" style="width: 80px;">
+                        <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-1" style="width: 50px; height: 50px; border: 2px solid #fbbf24;">
+                            <i class="fas {{ sb.badge.icon }} fa-lg text-warning"></i>
+                        </div>
+                        <small class="d-block text-truncate">{{ sb.badge.name }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted small mb-0">Học sinh chưa có huy hiệu nào.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Cột phải: Lịch sử làm bài -->
+        <div class="col-md-8">
+            <div class="modern-card bg-white p-4">
+                <h5 class="fw-bold mb-4"><i class="fas fa-history text-primary"></i> Lịch Sử Làm Bài</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Bài Tập</th>
+                                <th>Điểm</th>
+                                <th>Thời Gian</th>
+                                <th>Chi Tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sub, exercise in submissions %}
+                            <tr>
+                                <td>{{ exercise.title }}</td>
+                                <td>
+                                    <span class="badge {% if sub.overall_score >= 8 %}bg-success{% elif sub.overall_score >= 5 %}bg-warning{% else %}bg-danger{% endif %} fs-6">
+                                        {{ sub.overall_score }}/10
+                                    </span>
+                                </td>
+                                <td>{{ sub.submitted_at.strftime('%H:%M %d/%m/%Y') }}</td>
+                                <td>
+                                    <a href="/teacher/submission/{{ sub.id }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i> Xem
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    <i class="fas fa-file-audio fa-2x mb-2 opacity-50 d-block"></i>
+                                    Học sinh chưa có bài nộp nào.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

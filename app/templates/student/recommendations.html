@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Gợi ý cho bạn - ELT Voice{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="/student/dashboard">ELT Voice</a>
+        <a href="/student/dashboard" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <h2 class="fw-bold mb-4"><i class="fas fa-magic text-warning"></i> Lộ Trình Cá Nhân Hóa</h2>
+
+    <!-- Đánh giá điểm yếu -->
+    <div class="alert alert-info border-0 shadow-sm rounded-4 mb-4 p-4">
+        <h5 class="fw-bold"><i class="fas fa-chart-pie"></i> Phân tích từ AI:</h5>
+        <p class="mb-1">Dựa trên lịch sử luyện tập, hệ thống nhận thấy bạn đang cần cải thiện kỹ năng: <strong class="text-danger fs-5">{{ weak_point }}</strong></p>
+        <small class="text-muted">Hãy tập trung vào các bài tập dưới đây để nâng cao điểm số nhé!</small>
+    </div>
+
+    <!-- Danh sách bài tập gợi ý -->
+    <h4 class="fw-bold mb-3">Bài Tập Đề Xuất Cho Bạn</h4>
+    <div class="row g-4">
+        {% for ex in suggestions %}
+        <div class="col-md-4">
+            <div class="modern-card bg-white h-100 d-flex flex-column shadow-sm">
+                <div class="p-4 flex-grow-1">
+                    <span class="badge bg-primary mb-2">{{ ex.difficulty | capitalize }}</span>
+                    <h5 class="fw-bold text-dark">{{ ex.title }}</h5>
+                    <p class="text-muted small">Khối {{ ex.grade_level }}</p>
+                </div>
+                <div class="p-3 border-top text-center">
+                    <a href="/student/exercise/{{ ex.id }}" class="btn btn-primary w-100 rounded-pill">Luyện Ngay</a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-muted text-center py-4">
+            <p>Tuyệt vời! Bạn đã hoàn thành tất cả bài tập hiện có.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

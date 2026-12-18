@@ -1,0 +1,8 @@
+venv/
+__pycache__/
+*.pyc
+instance/
+*.db
+.env
+init_db.py
+temp_audio/

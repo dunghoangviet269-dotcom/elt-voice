@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Thư Viện Tài Liệu - ELT Voice{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="/teacher/dashboard">ELT Voice</a>
+        <a href="/teacher/dashboard" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <!-- Form upload -->
+        <div class="col-md-4">
+            <div class="modern-card bg-white p-4">
+                <h5 class="fw-bold mb-3 text-success"><i class="fas fa-upload"></i> Upload Tài Liệu</h5>
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tiêu đề tài liệu</label>
+                        <input type="text" name="title" class="form-control" required placeholder="VD: Bài tập ngữ pháp Unit 1">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mô tả</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="Mô tả ngắn..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Chọn file (PDF, Word, MP3...)</label>
+                        <input type="file" name="file" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 rounded-pill"><i class="fas fa-cloud-upload-alt"></i> Tải Lên</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Danh sách tài liệu -->
+        <div class="col-md-8">
+            <div class="modern-card bg-white p-4 h-100">
+                <h5 class="fw-bold mb-3 text-primary"><i class="fas fa-folder-open"></i> Tài Liệu Đã Upload</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Tên Tài Liệu</th>
+                                <th>Định Dạng</th>
+                                <th>Ngày Up</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in materials %}
+                            <tr>
+                                <td>
+                                    <strong>{{ m.title }}</strong><br>
+                                    <small class="text-muted">{{ m.description or 'Không có mô tả' }}</small>
+                                </td>
+                                <td><span class="badge bg-info text-dark">{{ m.file_type }}</span></td>
+                                <td>{{ m.created_at.strftime('%d/%m/%Y') }}</td>
+                                <td>
+                                    {% if m.file_path %}
+                                    <a href="{{ url_for('static', filename=m.file_path) }}" class="btn btn-sm btn-outline-success" target="_blank" title="Tải xuống">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                    {% endif %}
+                                    <!-- NÚT XÓA TÀI LIỆU -->
+                                    <form action="/teacher/material/delete/{{ m.id }}" method="POST" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa tài liệu này?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa tài liệu"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">Chưa có tài liệu nào.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

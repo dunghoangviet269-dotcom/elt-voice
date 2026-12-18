@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Bảng Điều Khiển - ELT Voice{% endblock %}
+
+{% block content %}
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg bg-primary text-white mb-4 shadow-sm" style="background-color: #6366f1 !important;">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="#"><i class="fas fa-microphone-alt"></i> ELT Voice</a>
+        <div class="d-flex text-white align-items-center">
+            <span class="me-4"><i class="fas fa-user-circle"></i> Xin chào, {{ session['student_name'] }}</span>
+            <a href="/student/profile" class="btn btn-outline-light btn-sm me-2"><i class="fas fa-id-card"></i> Hồ sơ</a>
+            <a href="/student/change_password" class="btn btn-outline-warning btn-sm me-2" title="Đổi mật khẩu"><i class="fas fa-key"></i></a>
+            <a href="/logout" class="btn btn-outline-light btn-sm">Đăng xuất</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Bảng Điều Khiển</h2>
+        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill"><i class="fas fa-fire"></i> {{ student.current_streak }} ngày</span>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4">
+        <!-- Cấp độ -->
+        <div class="col-md-3">
+            <div class="p-4 rounded-4 text-white h-100" style="background: linear-gradient(135deg, #8b5cf6, #6366f1);">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-white-50">Cấp {{ student.level }}</h6>
+                        <h4 class="fw-bold mb-0">Level</h4>
+                    </div>
+                    <i class="fas fa-crown fa-2x opacity-50"></i>
+                </div>
+                <div class="mt-3">
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-white" style="width: {{ (student.total_xp % 1000) / 10 }}%"></div>
+                    </div>
+                    <small class="text-white-50">{{ student.total_xp % 1000 }}/1000 XP</small>
+                </div>
+            </div>
+        </div>
+        <!-- Điểm -->
+        <div class="col-md-3">
+            <div class="p-4 rounded-4 text-white h-100" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <h6 class="text-white-50">Điểm tích lũy</h6>
+                <h3 class="fw-bold mb-0">{{ student.total_xp }}</h3>
+            </div>
+        </div>
+        <!-- Streak -->
+        <div class="col-md-3">
+            <div class="p-4 rounded-4 text-white h-100" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                <h6 class="text-white-50">Ngày luyện tập</h6>
+                <h3 class="fw-bold mb-0">{{ student.current_streak }} <i class="fas fa-fire fs-5"></i></h3>
+            </div>
+        </div>
+        <!-- Mục tiêu -->
+        <div class="col-md-3">
+            <div class="p-4 rounded-4 text-white h-100" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">
+                <h6 class="text-white-50">Mục tiêu</h6>
+                <h3 class="fw-bold mb-0">2/8</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- NHIỆM VỤ HÀNG NGÀY (ĐÃ ĐẶT ĐÚNG VỊ TRÍ) -->
+    <div class="modern-card bg-white p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="fas fa-tasks text-warning"></i> Nhiệm Vụ Hôm Nay</h5>
+        <div class="row g-3">
+            {% for item in quests_data %}
+            <div class="col-md-4">
+                <div class="p-3 rounded border {% if item.completed %}bg-success bg-opacity-10 border-success{% else %}bg-light{% endif %} h-100">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h6 class="fw-bold mb-1">{{ item.quest.title }}</h6>
+                        {% if item.completed %}
+                            <span class="badge bg-success"><i class="fas fa-check"></i> Xong</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">+{{ item.quest.xp_reward }} XP</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-muted small mb-0">{{ item.quest.description }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Middle Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="modern-card p-4 text-center bg-white">
+                <h3 class="fw-bold mb-1 text-dark">20</h3>
+                <p class="text-muted mb-0">Bài đã nộp</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="modern-card p-4 text-center bg-white">
+                <h3 class="fw-bold mb-1 text-dark">5.4/10</h3>
+                <p class="text-muted mb-0">Điểm trung bình</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="modern-card p-4 text-center bg-white">
+                <h3 class="fw-bold mb-1 text-dark">3</h3>
+                <p class="text-muted mb-0">Bài đề xuất</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Biểu đồ điểm số -->
+    <div class="modern-card bg-white p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="fas fa-chart-line text-primary"></i> Tiến độ điểm số (10 bài gần nhất)</h5>
+        <canvas id="scoreChart" height="80"></canvas>
+    </div>
+    
+    <!-- Nút Luyện tập -->
+    <div class="mb-4 d-flex flex-wrap gap-3">
+        <a href="/student/exercises" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm fw-bold">
+            <i class="fas fa-book-open me-2"></i> Thư Viện Bài Tập
+        </a>
+        <a href="/student/history" class="btn btn-outline-primary btn-lg rounded-pill px-4 shadow-sm fw-bold">
+            <i class="fas fa-history me-2"></i> Lịch Sử Làm Bài
+        </a>
+        <a href="/student/recommendations" class="btn btn-warning btn-lg rounded-pill px-4 shadow-sm fw-bold text-dark">
+            <i class="fas fa-magic me-2"></i> Gợi Ý Từ AI
+        </a>
+        <a href="/student/leaderboard" class="btn btn-danger btn-lg rounded-pill px-4 shadow-sm fw-bold">
+            <i class="fas fa-trophy me-2"></i> Bảng Xếp Hạng
+        </a>
+    </div>
+
+    <!-- Achievements -->
+    <div class="modern-card p-0 overflow-hidden bg-white">
+        <div class="p-3 text-white fw-bold" style="background-color: #6366f1;">
+            <h5 class="mb-0"><i class="fas fa-trophy"></i> Huy Hiệu & Thành Tích</h5>
+        </div>
+        <div class="p-4 d-flex gap-4 overflow-auto">
+            {% for sb in my_badges %}
+            <div class="text-center" style="min-width: 120px;">
+                <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-2 shadow-sm" style="width: 70px; height: 70px; border: 2px solid #fbbf24;">
+                    <i class="fas {{ sb.badge.icon }} fa-2x text-warning"></i>
+                </div>
+                <h6 class="fw-bold mb-0 text-dark">{{ sb.badge.name }}</h6>
+                <small class="text-muted">{{ sb.badge.description }}</small>
+            </div>
+            {% else %}
+            <div class="text-center text-muted w-100 py-3">
+                <i class="fas fa-lock fa-2x mb-2 opacity-50"></i>
+                <p class="mb-0">Chưa có huy hiệu nào. Hãy luyện tập để mở khóa!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div> <!-- KẾT THÚC CONTAINER -->
+{% endblock %} <!-- KẾT THÚC BLOCK CONTENT -->
+
+{% block extra_js %} 
+<!-- Thêm Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Vẽ biểu đồ điểm số
+    const ctx = document.getElementById('scoreChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_labels | safe }},
+            datasets: [{
+                label: 'Điểm số',
+                data: {{ chart_data | safe }},
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                borderWidth: 2,
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true, max: 10 } }
+        }
+    });
+</script>
+{% endblock %}
