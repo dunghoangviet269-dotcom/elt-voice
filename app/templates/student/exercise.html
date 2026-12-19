@@ -74,7 +74,11 @@
                 <div class="p-2 bg-warning text-dark fw-bold"><i class="fas fa-headphones"></i> Nghe Câu Nói Mẫu</div>
                 <div class="p-3 text-center">
                     <audio controls class="w-100" style="outline: none;">
-                        <source src="{{ url_for('static', filename=exercise.audio_path) }}" type="audio/mpeg">
+                        {% if exercise.audio_path.startswith('http') %}
+                            <source src="{{ exercise.audio_path }}" type="audio/mpeg">
+                        {% else %}
+                            <source src="{{ url_for('static', filename=exercise.audio_path) }}" type="audio/mpeg">
+                        {% endif %}
                         Trình duyệt không hỗ trợ phát âm thanh.
                     </audio>
                     <small class="text-muted mt-2 d-block">Nghe và bắt chước ngữ điệu của giáo viên trước khi ghi âm.</small>

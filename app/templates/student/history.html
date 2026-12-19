@@ -52,7 +52,11 @@
                             {% if sub.audio_path %}
                             <!-- Trình phát nhạc mini để nghe lại -->
                             <audio controls style="height: 35px; max-width: 200px;">
-                                <source src="{{ url_for('static', filename=sub.audio_path) }}" type="audio/webm">
+                                {% if sub.audio_path.startswith('http') %}
+                                    <source src="{{ sub.audio_path }}" type="audio/webm">
+                                {% else %}
+                                    <source src="{{ url_for('static', filename=sub.audio_path) }}" type="audio/webm">
+                                {% endif %}
                             </audio>
                             {% else %}
                             <span class="text-muted small">Không có</span>
