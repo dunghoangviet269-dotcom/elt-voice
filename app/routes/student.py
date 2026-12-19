@@ -94,18 +94,26 @@ def submit_audio(exercise_id):
     
     # Lưu file tạm để AI xử lý
     ext = os.path.splitext(audio_file.filename)[1] or '.webm'
-    upload_dir = os.path.join(os.getcwd(), 'app', 'static', 'uploads', 'submissions')
+    upload_dir = os.path.join(os.getcwd(), 'temp_audio')
     os.makedirs(upload_dir, exist_ok=True)
     
     unique_name = f"sub_{session['student_id']}_{exercise_id}_{int(time.time())}{ext}"
     audio_path = os.path.join(upload_dir, unique_name)
     audio_file.save(audio_path)
     
-    relative_audio_path = f"uploads/submissions/{unique_name}"
-    
-    # Gọi AI Phân tích
+    # Gọi AI Phân tích TRƯỚC khi xóa file
     analyzer = AudioAnalyzer()
     result = analyzer.analyze_audio(audio_path, exercise.content)
+    
+    # Upload lên Cloudinary
+    from app.services.cloud_storage import upload_audio
+    relative_audio_path = upload_audio(audio_path, folder='elt_voice/submissions')
+    
+    # Xóa file tạm SAU KHI đã upload và phân tích xong
+    try:
+        os.remove(audio_path)
+    except:
+        pass
     
     if not result['success']:
         return jsonify({"success": False, "message": "Lỗi phân tích âm thanh"}), 500
@@ -331,7 +339,7 @@ def chatbot():
         for attempt in range(max_retries):
             try:
                 response = client.models.generate_content(
-                    model='gemini-3.5-flash-lite',
+                    model='gemini-3.5-flash',
                     contents=prompt
                 )
                 return jsonify({"success": True, "reply": response.text})
